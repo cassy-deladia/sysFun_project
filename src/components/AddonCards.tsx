@@ -8,7 +8,10 @@ interface AddOnCardsProps {
   >;
 }
 
-const Cards: React.FC<AddOnCardsProps> = ({ quantities, setQuantities }) => {
+const AddOnCards: React.FC<AddOnCardsProps> = ({
+  quantities,
+  setQuantities,
+}) => {
   const handleQuantityChange = (id: number, delta: number) => {
     setQuantities((prev) => ({
       ...prev,
@@ -23,56 +26,83 @@ const Cards: React.FC<AddOnCardsProps> = ({ quantities, setQuantities }) => {
 
   return (
     <div className="flex flex-col items-center justify-center text-pink-900">
-      {/* Header – light pink background */}
-      <h2 className="text-3xl font-bold text-center bg-pink-100 w-full py-3 rounded-md">
-        Venue Room Selection
+      {/* Header */}
+      <h2 className="text-3xl font-bold text-center bg-pink-100 w-full py-3 rounded-md mb-8">
+        Add-ons Selection
       </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
-        {addons.map((addon) => (
-          <div
-            key={addon.id}
-            className="bg-pink-50 text-pink-900 rounded-lg shadow-md p-4 flex flex-col items-center w-64 border border-pink-200"
-          >
-            <img
-              src={`/addon/${addon.id}.jpg`}
-              alt={addon.name}
-              className="w-full h-36 object-cover rounded-md mb-4"
-              onError={(e) =>
-                ((e.target as HTMLImageElement).src =
-                  "https://via.placeholder.com/300x200?text=Room")
-              }
-            />
-            <h3 className="text-lg font-semibold text-center">{addon.name}</h3>
-            <p className="text-pink-600 font-bold mb-3">${addon.price}</p>
+      {/* Add-on Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-10 max-w-7xl">
+        {addons.map((addon) => {
+          const qty = quantities[addon.id] || 0;
+          return (
+            <div
+              key={addon.id}
+              className="bg-pink-50 text-pink-900 rounded-lg shadow-md p-5 flex flex-col items-center border border-pink-200 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
+            >
+              {/* Image */}
+              <img
+                src={`/addon/${addon.id}.jpg`}
+                alt={addon.name}
+                className="w-full h-40 object-cover rounded-md mb-4 shadow-sm"
+                onError={(e) =>
+                  ((e.target as HTMLImageElement).src =
+                    "https://via.placeholder.com/300x200/FFF0F5/FF69B4?text=Add-on")
+                }
+              />
 
-            <div className="flex items-center space-x-3">
-              <button
-                onClick={() => handleQuantityChange(addon.id, -1)}
-                className="bg-pink-400 hover:bg-pink-500 text-white rounded-full w-8 h-8 transition"
-              >
-                –
-              </button>
-              <span className="text-lg font-semibold w-4 text-center">
-                {quantities[addon.id] || 0}
-              </span>
-              <button
-                onClick={() => handleQuantityChange(addon.id, 1)}
-                className="bg-pink-400 hover:bg-pink-500 text-white rounded-full w-8 h-8 transition"
-              >
-                +
-              </button>
+              {/* Name */}
+              <h3 className="text-lg font-semibold text-center mb-1">
+                {addon.name}
+              </h3>
+
+              {/* Price */}
+              <p className="text-pink-700 font-bold text-lg mb-4">
+                ${addon.price}
+              </p>
+
+              {/* Quantity Controls */}
+              <div className="flex items-center space-x-3">
+                <button
+                  onClick={() => handleQuantityChange(addon.id, -1)}
+                  disabled={qty === 0}
+                  aria-label={`Remove one ${addon.name}`}
+                  className={`
+                    w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-lg
+                    transition-all shadow-sm
+                    ${
+                      qty === 0
+                        ? "bg-pink-200 cursor-not-allowed opacity-50"
+                        : "bg-pink-400 hover:bg-pink-500 hover:shadow-md"
+                    }
+                  `}
+                >
+                  −
+                </button>
+
+                <span className="text-lg font-bold w-6 text-center tabular-nums">
+                  {qty}
+                </span>
+
+                <button
+                  onClick={() => handleQuantityChange(addon.id, 1)}
+                  aria-label={`Add one ${addon.name}`}
+                  className="w-9 h-9 rounded-full bg-pink-400 hover:bg-pink-500 text-white font-bold text-lg flex items-center justify-center transition-all shadow-sm hover:shadow-md"
+                >
+                  +
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* Total cost box – soft pink */}
-      <div className="bg-pink-100 px-6 py-3 rounded-lg text-xl font-semibold text-pink-800 border border-pink-300">
+      {/* Total Cost */}
+      <div className="bg-pink-100 px-8 py-4 rounded-lg text-xl font-bold text-pink-800 border border-pink-300 shadow-sm">
         Total Cost: ${totalCost.toLocaleString()}
       </div>
     </div>
   );
 };
 
-export default Cards;
+export default AddOnCards;
