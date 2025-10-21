@@ -16,26 +16,22 @@ const ShowDetails: React.FC<ShowDetailsProps> = ({
   numPeople,
   onClose,
 }) => {
-  // Calculate totals
+  // === Calculate Details ===
   const roomDetails = Object.entries(roomQuantities)
     .filter(([_, qty]) => qty > 0)
     .map(([id, qty]) => {
       const room = rooms.find((r) => r.id === Number(id));
       return room
         ? {
-            name: `${room.name} (Capacity:${room.capacity})`,
+            name: room.name,
+            capacity: room.capacity,
             unitCost: room.price,
             quantity: qty,
             total: room.price * qty,
           }
         : null;
     })
-    .filter(Boolean) as {
-    name: string;
-    unitCost: number;
-    quantity: number;
-    total: number;
-  }[];
+    .filter(Boolean);
 
   const addonDetails = Object.entries(addonQuantities)
     .filter(([_, qty]) => qty > 0)
@@ -50,12 +46,7 @@ const ShowDetails: React.FC<ShowDetailsProps> = ({
           }
         : null;
     })
-    .filter(Boolean) as {
-    name: string;
-    unitCost: number;
-    quantity: number;
-    total: number;
-  }[];
+    .filter(Boolean);
 
   const mealDetails = mealPlans
     .filter((m) => selectedMeals.includes(m.id))
@@ -66,65 +57,193 @@ const ShowDetails: React.FC<ShowDetailsProps> = ({
       total: meal.price * numPeople,
     }));
 
-  const totalCost =
-    roomDetails.reduce((sum, r) => sum + r.total, 0) +
-    addonDetails.reduce((sum, a) => sum + a.total, 0) +
-    mealDetails.reduce((sum, m) => sum + m.total, 0);
+  const totalCost = [...roomDetails, ...addonDetails, ...mealDetails].reduce(
+    (sum, item) => sum + item.total,
+    0
+  );
+
+  const hasSelections =
+    roomDetails.length > 0 || addonDetails.length > 0 || mealDetails.length > 0;
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-30 backdrop-blur-sm">
-      <div className="bg-white text-black rounded-xl shadow-2xl p-8 w-11/12 md:w-3/4 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-3xl font-bold text-center mb-4 text-blue-900">
-          TOTAL COST FOR THE EVENT
-        </h2>
-
-        <h3 className="text-4xl font-extrabold text-center text-green-700 mb-8">
-          ${totalCost.toLocaleString()}
-        </h3>
-
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="min-w-full border border-gray-300 rounded-md">
-            <thead className="bg-blue-900 text-white">
-              <tr>
-                <th className="px-4 py-2 text-left">Name</th>
-                <th className="px-4 py-2">Unit Cost</th>
-                <th className="px-4 py-2">Quantity</th>
-                <th className="px-4 py-2">Total Cost</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...roomDetails, ...addonDetails, ...mealDetails].map(
-                (item, idx) => (
-                  <tr
-                    key={idx}
-                    className="border-t border-gray-300 hover:bg-gray-100"
-                  >
-                    <td className="px-4 py-2">{item.name}</td>
-                    <td className="px-4 py-2 text-center">
-                      ${item.unitCost.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-2 text-center">
-                      {item.quantity}
-                    </td>
-                    <td className="px-4 py-2 text-center font-semibold">
-                      ${item.total.toLocaleString()}
-                    </td>
-                  </tr>
-                )
-              )}
-            </tbody>
-          </table>
+    <div
+      className="fixed inset-0 bg-pink-900/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="summary-title"
+    >
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="bg-pink-100 px-8 py-6 rounded-t-2xl text-center">
+          <h2 id="summary-title" className="text-3xl font-bold text-pink-900">
+            Event Cost Summary
+          </h2>
+          <p className="text-pink-700 mt-2">Your complete breakdown</p>
         </div>
 
-        {/* Close Button */}
-        <div className="flex justify-center mt-8">
-          <button
-            onClick={onClose}
-            className="bg-blue-900 hover:bg-blue-800 text-white px-6 py-3 rounded-md font-semibold transition"
-          >
-            Close
-          </button>
+        {/* Total Cost */}
+        <div className="text-center py-6 bg-pink-50 border-b border-pink-200">
+          <p className="text-lg font-medium text-pink-700">Total Cost</p>
+          <p className="text-4xl font-extrabold text-pink-800">
+            ${totalCost.toLocaleString()}
+          </p>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 space-y-8">
+          {hasSelections ? (
+            <>
+              {/* Rooms */}
+              {roomDetails.length > 0 && (
+                <section>
+                  <h3 className="text-xl font-bold text-pink-800 mb-3">
+                    Rooms
+                  </h3>
+                  <div className="overflow-x-auto rounded-lg border border-pink-200">
+                    <table className="w-full text-sm">
+                      <thead className="bg-pink-100 text-pink-800">
+                        <tr>
+                          <th className="px-4 py-3 text-left">Room</th>
+                          <th className="px-4 py-3 text-center">Capacity</th>
+                          <th className="px-4 py-3 text-center">Unit Cost</th>
+                          <th className="px-4 py-3 text-center">Qty</th>
+                          <th className="px-4 py-3 text-right">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {roomDetails.map((item, i) => (
+                          <tr
+                            key={i}
+                            className="border-t border-pink-100 hover:bg-pink-50 transition"
+                          >
+                            <td className="px-4 py-3 font-medium">
+                              {item.name}
+                            </td>
+                            <td className="px-4 py-3 text-center text-pink-600">
+                              {item.capacity}
+                            </td>
+                            <td className="px-4 py-3 text-center">
+                              ${item.unitCost.toLocaleString()}
+                            </td>
+                            <td className="px-4 py-3 text-center font-semibold">
+                              {item.quantity}
+                            </td>
+                            <td className="px-4 py-3 text-right font-bold text-pink-700">
+                              ${item.total.toLocaleString()}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+
+              {/* Add-ons */}
+              {addonDetails.length > 0 && (
+                <section>
+                  <h3 className="text-xl font-bold text-pink-800 mb-3">
+                    Add-ons
+                  </h3>
+                  <div className="overflow-x-auto rounded-lg border border-pink-200">
+                    <table className="w-full text-sm">
+                      <thead className="bg-pink-100 text-pink-800">
+                        <tr>
+                          <th className="px-4 py-3 text-left">Add-on</th>
+                          <th className="px-4 py-3 text-center">Unit Cost</th>
+                          <th className="px-4 py-3 text-center">Qty</th>
+                          <th className="px-4 py-3 text-right">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {addonDetails.map((item, i) => (
+                          <tr
+                            key={i}
+                            className="border-t border-pink-100 hover:bg-pink-50 transition"
+                          >
+                            <td className="px-4 py-3 font-medium">
+                              {item.name}
+                            </td>
+                            <td className="px-4 py-3 text-center">
+                              ${item.unitCost.toLocaleString()}
+                            </td>
+                            <td className="px-4 py-3 text-center font-semibold">
+                              {item.quantity}
+                            </td>
+                            <td className="px-4 py-3 text-right font-bold text-pink-700">
+                              ${item.total.toLocaleString()}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+
+              {/* Meals */}
+              {mealDetails.length > 0 && (
+                <section>
+                  <h3 className="text-xl font-bold text-pink-800 mb-3">
+                    Meals
+                  </h3>
+                  <div className="overflow-x-auto rounded-lg border border-pink-200">
+                    <table className="w-full text-sm">
+                      <thead className="bg-pink-100 text-pink-800">
+                        <tr>
+                          <th className="px-4 py-3 text-left">Meal Type</th>
+                          <th className="px-4 py-3 text-center">Per Person</th>
+                          <th className="px-4 py-3 text-center">People</th>
+                          <th className="px-4 py-3 text-right">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {mealDetails.map((item, i) => (
+                          <tr
+                            key={i}
+                            className="border-t border-pink-100 hover:bg-pink-50 transition"
+                          >
+                            <td className="px-4 py-3 font-medium">
+                              {item.name}
+                            </td>
+                            <td className="px-4 py-3 text-center">
+                              ${item.unitCost.toLocaleString()}
+                            </td>
+                            <td className="px-4 py-3 text-center font-semibold">
+                              {numPeople}
+                            </td>
+                            <td className="px-4 py-3 text-right font-bold text-pink-700">
+                              ${item.total.toLocaleString()}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+            </>
+          ) : (
+            <div className="text-center py-12 text-pink-600">
+              <p className="text-lg">No items selected yet.</p>
+              <p className="text-sm mt-2">
+                Go back and choose rooms, add-ons, or meals.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="bg-pink-50 px-6 py-5 rounded-b-2xl border-t border-pink-200">
+          <div className="flex justify-center">
+            <button
+              onClick={onClose}
+              className="bg-pink-500 hover:bg-pink-600 text-white font-bold px-8 py-3 rounded-lg transition shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-pink-300"
+              aria-label="Close summary"
+            >
+              Close Summary
+            </button>
+          </div>
         </div>
       </div>
     </div>
